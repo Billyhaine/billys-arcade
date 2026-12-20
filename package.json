@@ -1,0 +1,10 @@
+{
+    "name": "billys-arcade",
+    "private": true,
+    "type": "module",
+    "description": "Framework-free retro arcade. No build step and no dependencies.",
+    "scripts": {
+        "start": "python3 -m http.server 8000",
+        "test": "node --test"
+    }
+}

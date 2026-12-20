@@ -1,39 +1,72 @@
 <!DOCTYPE html>
-
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Billys Arcade</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#07020f" />
+        <meta name="description" content="A framework-free retro arcade: a handful of classic-style games in one place." />
+        <title>Billy's Arcade</title>
 
-        <!-- External font import, purely for display -->
-        <link href="https://fonts.cdnfonts.com/css/arcade" rel="stylesheet">
+        <!-- Display fonts: "Arcade" for banners, Press Start 2P for UI text -->
+        <link href="https://fonts.cdnfonts.com/css/arcade" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-        <link rel="stylesheet" href="./src/snake/snake.css" />
-        <link rel="stylesheet" href="./src/arcade.css" />
+        <link rel="stylesheet" href="./styles/arcade.css" />
     </head>
 
     <body>
-        <h1 class="arcade-banner">Billy's Arcade</h1>
-        <div class="container">
-            <div class="game-selection">
-                <div class="game-tile" id="snake-game-tile">
-                    <img class="game-icon" src="./assets/snake/game.png"/>
-                    snake game
+        <main id="app">
+            <!-- Game selection -->
+            <section id="menu" class="screen menu">
+                <header class="menu-header">
+                    <h1 class="arcade-banner">Billy's Arcade</h1>
+                    <p class="insert-coin blink">Insert coin</p>
+                </header>
+                <ul class="game-list" id="game-list" aria-label="Games"></ul>
+                <footer class="menu-footer">
+                    <button class="text-button" id="menu-sound" type="button"></button>
+                    <span class="hint hint-keys">Arrows to choose &middot; Enter to play</span>
+                </footer>
+            </section>
+
+            <!-- A running game -->
+            <section id="play" class="screen play" hidden>
+                <header class="hud">
+                    <button class="text-button" id="hud-back" type="button" aria-label="Back to menu">&lsaquo; Menu</button>
+                    <div class="hud-scores">
+                        <div class="hud-score"><span class="hud-label">Score</span><span id="hud-score">000000</span></div>
+                        <div class="hud-score"><span class="hud-label">Best</span><span id="hud-best">000000</span></div>
+                    </div>
+                    <div class="hud-actions">
+                        <button class="text-button" id="hud-sound" type="button"></button>
+                        <button class="text-button" id="hud-pause" type="button" aria-label="Pause">II</button>
+                    </div>
+                </header>
+
+                <div class="stage" id="stage">
+                    <div class="overlay" id="overlay" hidden></div>
                 </div>
-                <div class="game-tile">
-                    <img class="game-icon" src="./assets/todo.png"/>
-                    TODO
+
+                <div class="touch-controls" id="touch-controls">
+                    <div class="dpad" aria-label="Direction pad">
+                        <button type="button" class="pad-btn pad-up" data-action="up" aria-label="Up"></button>
+                        <button type="button" class="pad-btn pad-left" data-action="left" aria-label="Left"></button>
+                        <button type="button" class="pad-btn pad-right" data-action="right" aria-label="Right"></button>
+                        <button type="button" class="pad-btn pad-down" data-action="down" aria-label="Down"></button>
+                    </div>
+                    <div class="face-buttons">
+                        <button type="button" class="face-btn face-b" data-action="b" id="btn-b">B</button>
+                        <button type="button" class="face-btn face-a" data-action="a" id="btn-a">A</button>
+                    </div>
                 </div>
-                <div class="game-tile">
-                    <img class="game-icon" src="./assets/todo.png"/>
-                    TODO
-                </div>
-            </div>
-            <br />
-            <h2 class="arcade-banner game-title">Raw HTML snake game</h2>
-            <div class="game-board" id="game-board"></div>
-        </div>
-        <script type="module" src="./src/snake/index.js"></script>
+            </section>
+        </main>
+
+        <!-- CRT scanlines + vignette, purely decorative -->
+        <div class="crt" aria-hidden="true"></div>
+
+        <script type="module" src="./src/main.js"></script>
     </body>
 </html>
