@@ -23,6 +23,10 @@ Status: `done` · `in review` (PR open) · `next` · `planned`
 
 Token usage per phase, recorded so later phases can be estimated against the plan.
 
-| Phase | Estimate (tokens processed) | Actual |
-|---|---|---|
-| 0 | 1.0–1.5M | see PR description |
+| Phase | Est. output | Actual output | Est. processed | Actual processed |
+|---|---|---|---|---|
+| 0 | 30–45k | 47k | 1.0–1.5M | 5.8M (5.7M cached re-reads) |
+
+Phase 0 is the baseline for later phases. Most "processed" tokens are the fixed
+agent instructions and tool list re-read on every step, so starting each phase
+in a fresh session keeps that cost from growing.
