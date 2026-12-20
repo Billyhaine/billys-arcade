@@ -1,0 +1,557 @@
+/* ==========================================================================
+   Billy's Arcade: retro neon / CRT styling
+   ========================================================================== */
+
+:root {
+    --bg: #07020f;
+    --bg-raised: #120822;
+    --text: #f4f0ff;
+    --muted: #9a8fb8;
+    --neon-green: #39ff14;
+    --neon-pink: #ff2bd6;
+    --neon-cyan: #00e5ff;
+    --neon-red: #ff2a4d;
+    --accent: var(--neon-green);
+
+    --font-banner: 'Arcade Interlaced', 'Arcade Normal', 'Press Start 2P', monospace;
+    --font-ui: 'Press Start 2P', 'Arcade Normal', ui-monospace, monospace;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --gutter: 16px;
+
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    background: radial-gradient(ellipse at 50% 0%, #1a0b33 0%, var(--bg) 60%) fixed, var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.6;
+    -webkit-font-smoothing: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overflow-x: hidden;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+}
+
+.screen {
+    min-height: 100dvh;
+    padding: calc(var(--safe-top) + 12px) var(--gutter) calc(var(--safe-bottom) + 12px);
+}
+
+/* --------------------------------------------------------------- banners */
+
+.arcade-banner {
+    font-family: var(--font-banner);
+    font-weight: 100;
+    color: #fff;
+    text-shadow: -2px -2px 1px #059212, -3px -3px 1px #06d001, 0 0 20px #9bec00;
+    margin: 0;
+    line-height: 1.1;
+    text-align: center;
+}
+
+h1.arcade-banner {
+    font-size: clamp(34px, 9vw, 72px);
+}
+
+.game-over {
+    font-style: italic;
+    color: var(--neon-red);
+    text-shadow: -2px -2px 1px #750505, -3px -3px 1px #bf0808, 0 0 20px #e60909;
+}
+
+.blink {
+    animation: blink 1.1s steps(2, jump-none) infinite;
+}
+
+.blink-soft {
+    animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow: 0 0 22px var(--accent);
+    }
+}
+
+/* ------------------------------------------------------------------ menu */
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.menu-header {
+    text-align: center;
+    padding-top: clamp(8px, 4vh, 40px);
+}
+
+.insert-coin {
+    color: #ffe600;
+    text-shadow: 0 0 10px rgba(255, 230, 0, 0.7);
+    margin: 14px 0 0;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.game-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.game-tile {
+    --accent: var(--neon-green);
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: center;
+    gap: 10px;
+    padding: 22px 16px 18px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--bg-raised), var(--bg));
+    border: 3px solid var(--accent);
+    border-radius: 10px;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 15%, transparent);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.game-tile:hover,
+.game-tile:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 0 26px var(--accent), inset 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+    outline: none;
+}
+
+.game-tile[aria-disabled='true'] {
+    filter: saturate(0.35) brightness(0.7);
+    cursor: not-allowed;
+}
+
+.game-tile[aria-disabled='true']:hover,
+.game-tile[aria-disabled='true']:focus-visible {
+    filter: saturate(0.6) brightness(0.85);
+}
+
+.game-icon {
+    width: 72px;
+    height: 72px;
+    fill: var(--accent);
+    filter: drop-shadow(0 0 6px var(--accent));
+    shape-rendering: crispEdges;
+}
+
+.game-name {
+    font-family: var(--font-banner);
+    font-size: 30px;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 0 12px var(--accent);
+}
+
+.game-tagline {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.game-meta {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.shake {
+    animation: shake 0.3s linear;
+}
+
+@keyframes shake {
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+.menu-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.text-button {
+    background: none;
+    border: 0;
+    padding: 8px 4px;
+    cursor: pointer;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 10px;
+}
+
+.text-button:hover {
+    color: var(--text);
+}
+
+/* --------------------------------------------------------------- playing */
+
+.play {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hud {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.hud-scores {
+    display: flex;
+    gap: 18px;
+}
+
+.hud-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 0 8px var(--accent);
+}
+
+.hud-label {
+    color: var(--accent);
+    font-size: 9px;
+    text-transform: uppercase;
+}
+
+.hud-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+#hud-back {
+    justify-self: start;
+}
+
+.stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.game-canvas {
+    display: block;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    text-align: center;
+    background: rgba(7, 2, 15, 0.72);
+    backdrop-filter: blur(1px);
+    z-index: 2;
+}
+
+.overlay-title {
+    font-size: clamp(32px, 8vw, 56px);
+}
+
+.overlay-help {
+    color: var(--muted);
+    font-size: 10px;
+    margin: 0;
+    max-width: 30ch;
+}
+
+.overlay-score {
+    font-size: 22px;
+    margin: 0;
+    color: #fff;
+    text-shadow: 0 0 10px var(--accent);
+}
+
+.new-best {
+    color: #ffe600;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.overlay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.arcade-button {
+    background: transparent;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    color: #fff;
+    padding: 12px 16px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent);
+    transition: background 0.1s ease;
+}
+
+.arcade-button:hover,
+.arcade-button:focus-visible {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.arcade-button.ghost {
+    border-color: var(--muted);
+    box-shadow: none;
+}
+
+/* -------------------------------------------------------- touch controls */
+
+.touch-controls {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 4px 8px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+    .touch-controls {
+        display: flex;
+    }
+    .hint-keys {
+        display: none;
+    }
+}
+
+.touch-controls.no-dpad .dpad {
+    visibility: hidden;
+}
+
+/* games that only steer (e.g. Snake) get a centred d-pad */
+.touch-controls.no-face {
+    justify-content: center;
+}
+
+.touch-controls.no-face .face-buttons {
+    display: none;
+}
+
+.dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 52px);
+}
+
+.pad-btn,
+.face-btn {
+    border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+    padding: 0;
+    touch-action: none;
+}
+
+.pad-btn {
+    border-radius: 8px;
+    position: relative;
+}
+
+.pad-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0;
+    height: 0;
+    border: 9px solid transparent;
+}
+
+.pad-up {
+    grid-area: 1 / 2;
+}
+.pad-left {
+    grid-area: 2 / 1;
+}
+.pad-right {
+    grid-area: 2 / 3;
+}
+.pad-down {
+    grid-area: 3 / 2;
+}
+
+.pad-up::after {
+    border-bottom-color: var(--accent);
+    transform: translateY(-4px);
+}
+.pad-down::after {
+    border-top-color: var(--accent);
+    transform: translateY(4px);
+}
+.pad-left::after {
+    border-right-color: var(--accent);
+    transform: translateX(-4px);
+}
+.pad-right::after {
+    border-left-color: var(--accent);
+    transform: translateX(4px);
+}
+
+.face-buttons {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.face-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 10px;
+}
+
+.face-a {
+    transform: translateY(-14px);
+}
+
+.pad-btn.is-down,
+.face-btn.is-down {
+    background: color-mix(in srgb, var(--accent) 45%, var(--bg));
+    box-shadow: 0 0 16px var(--accent);
+}
+
+/* ------------------------------------------------------------ CRT overlay */
+
+.crt {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    background:
+        repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.22) 3px),
+        radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.55) 100%);
+    animation: flicker 6s infinite;
+}
+
+@keyframes flicker {
+    0%,
+    96%,
+    100% {
+        opacity: 1;
+    }
+    97% {
+        opacity: 0.85;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crt,
+    .blink,
+    .blink-soft,
+    .shake {
+        animation: none;
+    }
+    .game-tile {
+        transition: none;
+    }
+}
+
+/* ------------------------------------------------------------ small phones */
+
+@media (max-width: 420px) {
+    .game-list {
+        grid-template-columns: 1fr;
+    }
+    .game-tile {
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto auto;
+        justify-items: start;
+        text-align: left;
+        column-gap: 16px;
+        padding: 14px;
+    }
+    .game-icon {
+        grid-row: 1 / 4;
+        width: 52px;
+        height: 52px;
+        align-self: center;
+    }
+    .hud-scores {
+        gap: 10px;
+    }
+}
