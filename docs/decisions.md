@@ -46,3 +46,12 @@ Start screen, pause (button, Esc/P, auto-pause on tab or app switch), game
 over, high scores (top 5 per game in localStorage) and the HUD are handled
 once in `src/main.js`. Games only call `setScore` and `gameOver`. The Phase 4
 play timer will hook in at this level too.
+
+**D-008: Sessions are split by phase, with cost rules** (2026-12-21, phase 0)
+Usage is dominated by the fixed agent instructions being re-read on every step,
+so the number of steps matters more than the amount of code. Decision: one
+fresh session per 1–2 phases (plan in `docs/sessions.md`), Sonnet for game
+phases and Haiku/Sonnet for the PWA phase, no subagents (they pay the fixed
+cost again), few large writes, assertions in the smoke test instead of many
+screenshots, and token usage recorded per phase in `docs/roadmap.md`.
+Consequence: all context a cold session needs lives in the repo docs.

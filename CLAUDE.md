@@ -16,12 +16,14 @@ runtime dependencies**.
 | Path | What |
 |---|---|
 | `docs/roadmap.md` | Phases, status, what's next. **Update it when a phase changes state.** |
+| `docs/sessions.md` | **Session plan**: who builds what, in which order, model choice, cost rules, definition of done, per-phase briefs. Read before starting a phase. |
 | `docs/decisions.md` | Numbered decision log (why things are the way they are). Append, don't rewrite. |
 | `src/main.js` | Arcade shell: menu, hash routing (`#/play/<id>`), game host (start/pause/game-over/scores). |
 | `src/engine/` | Shared engine: `loop` (fixed timestep), `screen` (scaled canvas), `input` (keys/swipe/buttons → actions), `audio` (Web Audio sfx), `storage` (localStorage + high scores). |
 | `src/games/registry.js` | List of cabinets shown on the menu. |
 | `src/games/<id>/` | One folder per game: `index.js` (definition), `logic.js` (pure rules, testable), `AGENTS.md` (game notes). |
 | `styles/arcade.css` | All styling. Theme tokens are at the top (`:root`). |
+| `scripts/session-usage.py` | Reports token usage for the session, for the usage log. |
 | `tests/` | `*.test.js`: Node unit tests (`npm test`). `smoke.browser.mjs`: optional Playwright check. |
 | `assets/` | Original 2024 PNG sprites. Currently unused: games draw procedurally. |
 
@@ -74,6 +76,10 @@ ES modules don't load from `file://`, so always use a local server.
 
 ## Workflow
 
-- One branch and PR per phase: `phase-<n>-<slug>`, PR into `main`.
+- Starting a session: read this file, then `docs/sessions.md`, then only your phase's brief. Don't spawn subagents; keep steps few (see the cost rules there).
+- One branch and PR per phase: `phase-<n>-<slug>`, PR into `main` (stack on the previous branch if it isn't merged).
 - At the end of a phase: update `docs/roadmap.md`, log new decisions in
-  `docs/decisions.md`, update the game's `AGENTS.md`, run the tests and smoke check.
+  `docs/decisions.md`, update the game's `AGENTS.md`, run the tests and smoke check,
+  and record token usage in the roadmap (`python3 scripts/session-usage.py`).
+- PRs: `gh pr create` doesn't work here (GraphQL is blocked). Use
+  `gh api repos/Billyhaine/billys-arcade/pulls -f title=... -f head=... -f base=... -F body=@file`.
