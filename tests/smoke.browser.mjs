@@ -73,6 +73,48 @@ await run('phone', { ...devices['iPhone 13'] }, async (page) => {
     await page.screenshot({ path: `${OUT}/phone-playing.png` });
 });
 
+// Block Drop: pieces fall, move, rotate and score; no errors.
+await run('blocks-desktop', { viewport: { width: 1280, height: 800 } }, async (page) => {
+    const score = async () => Number(await page.textContent('#hud-score'));
+    await page.click('[data-game="blocks"]');
+    await page.waitForSelector('.game-canvas');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.overlay[hidden]', { state: 'attached' });
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 3; i++) {
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('x'); // hold
+        await page.keyboard.press(' '); // hard drop
+        await page.waitForTimeout(120);
+    }
+    await page.screenshot({ path: `${OUT}/blocks-desktop-playing.png` });
+    if ((await score()) <= 0) errors.push('[blocks-desktop] hard drops did not score');
+    // keep dropping until the stack reaches the top
+    await page.keyboard.down(' ');
+    await page.keyboard.up(' ');
+    for (let i = 0; i < 40; i++) {
+        await page.keyboard.press(' ');
+        await page.waitForTimeout(40);
+    }
+    await page.waitForSelector('.overlay:not([hidden]) .game-over', { timeout: 5000 });
+});
+
+await run('blocks-phone', { ...devices['iPhone 13'] }, async (page) => {
+    await page.tap('[data-game="blocks"]');
+    await page.waitForSelector('.game-canvas');
+    await page.tap('[data-cmd="start"]');
+    await page.waitForTimeout(400);
+    await page.tap('.pad-up'); // rotate
+    await page.tap('.pad-left');
+    await page.tap('.face-b'); // hold
+    await page.tap('.face-a'); // hard drop
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/blocks-phone-playing.png` });
+    const score = Number(await page.textContent('#hud-score'));
+    if (score <= 0) errors.push('[blocks-phone] drop button did not score');
+});
+
 await browser.close();
 
 if (errors.length) {
