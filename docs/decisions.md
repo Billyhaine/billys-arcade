@@ -56,15 +56,8 @@ cost again), few large writes, assertions in the smoke test instead of many
 screenshots, and token usage recorded per phase in `docs/roadmap.md`.
 Consequence: all context a cold session needs lives in the repo docs.
 
-**D-009: Block Drop input mapping** (2026-12-21, phase 1)
-Decision: `up` rotates clockwise, `a` (Space) hard-drops, `b` (X/Shift) holds, `down` soft-drops.
-Why: the shared key map already sends Space to `a`, so the brief's "rotate on `a`" would have
-clashed with "hard drop on Space". Tapping the board (a touch `a`) hard-drops, as the brief asks.
-Consequence: no anticlockwise rotation or SRS kick tables; simple column kicks only.
-
-**D-010: Ignore the first update step after idle** (2026-12-21, phase 1)
-Decision: a game may drop the presses of its first step after being idle for 150ms or more.
-Why: the host starts or resumes on a press and then calls `update` in the same step, so a
-start key that is also a game action (Space = hard drop) would fire in-game. Not done in the
-host because Snake relies on the start press as its first turn.
-
+**D-009: Keep agent docs brief; one home per fact** (2026-12-21, phase 1)
+Decision: files agents read on every session (`CLAUDE.md`, `docs/sessions.md`, game
+`AGENTS.md`) stay short, since they are re-read at every step and cost tokens. Game-specific
+facts (rules, controls, quirks) live only in that game's `AGENTS.md`. `docs/decisions.md` is
+for repo-wide decisions only.

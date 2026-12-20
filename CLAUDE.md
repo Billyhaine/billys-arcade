@@ -1,7 +1,8 @@
 # Billy's Arcade: agent guide
 
 Read this first. It is the entry point for any AI agent (or person) picking up
-work on this repo. Keep it short and current; put history in `docs/decisions.md`.
+work on this repo. Keep it short and current; put repo-wide history in `docs/decisions.md`.
+Game-specific facts go only in that game's `AGENTS.md` (D-009).
 
 ## What this is
 
