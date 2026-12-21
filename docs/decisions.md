@@ -55,3 +55,9 @@ phases and Haiku/Sonnet for the PWA phase, no subagents (they pay the fixed
 cost again), few large writes, assertions in the smoke test instead of many
 screenshots, and token usage recorded per phase in `docs/roadmap.md`.
 Consequence: all context a cold session needs lives in the repo docs.
+
+**D-009: Keep agent docs brief; one home per fact** (2026-12-21, phase 1)
+Decision: files agents read on every session (`CLAUDE.md`, `docs/sessions.md`, game
+`AGENTS.md`) stay short, since they are re-read at every step and cost tokens. Game-specific
+facts (rules, controls, quirks) live only in that game's `AGENTS.md`. `docs/decisions.md` is
+for repo-wide decisions only.

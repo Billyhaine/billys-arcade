@@ -20,7 +20,8 @@ export const GAMES = [
         title: 'Block Drop',
         tagline: 'Stack falling blocks, clear lines.',
         color: '#00e5ff',
-        status: 'soon',
+        status: 'ready',
+        load: () => import('./blocks/index.js'),
     },
     {
         id: 'siege',

@@ -3,7 +3,7 @@
 Just a playground wherein I can learn some framework-less js/html/css by building out a series
 of arcade-style games & a wee "arcade" where you can select & play them.
 
-**Games:** Snake (playable). Block Drop, Sky Siege and Maze Chase are coming. A play timer for
+**Games:** Snake and Block Drop (playable). Sky Siege and Maze Chase are coming. A play timer for
 "structured distraction" is planned too. See [docs/roadmap.md](docs/roadmap.md).
 
 #### Running it
