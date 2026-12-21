@@ -403,6 +403,11 @@ h1.arcade-banner {
     visibility: hidden;
 }
 
+.touch-controls.dpad-h .pad-up,
+.touch-controls.dpad-h .pad-down {
+    visibility: hidden;
+}
+
 /* games that only steer (e.g. Snake) get a centred d-pad */
 .touch-controls.no-face {
     justify-content: center;

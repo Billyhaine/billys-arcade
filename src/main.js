@@ -188,6 +188,7 @@ function createSession(def) {
     // Touch controls: show only what this game uses.
     const controls = def.controls ?? {};
     els.controls.classList.toggle('no-dpad', !controls.dpad);
+    els.controls.classList.toggle('dpad-h', controls.dpad === 'horizontal'); // left/right only
     els.btnA.hidden = !controls.a;
     els.btnB.hidden = !controls.b;
     els.btnA.textContent = controls.a ?? 'A';
