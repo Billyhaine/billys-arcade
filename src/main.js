@@ -11,6 +11,7 @@ import { createScreen } from './engine/screen.js';
 import { createInput } from './engine/input.js';
 import { sfx } from './engine/audio.js';
 import { storage, getBestScore, submitScore } from './engine/storage.js';
+import { registerServiceWorker } from './pwa.js';
 import {
     TIMER_CHOICES, EXTENSION_MINUTES, createTimer, isEnabled, remaining, tick, canExtend, extend, formatClock,
 } from './engine/timer.js';
@@ -37,6 +38,7 @@ const els = {
     timerLabel: $('hud-timer-label'),
     timerValue: $('hud-timer'),
     lock: $('lock'),
+    update: $('menu-update'),
 };
 
 const input = createInput();
@@ -450,3 +452,4 @@ function createSession(def) {
 
 buildMenu();
 route();
+registerServiceWorker(els.update);

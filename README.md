@@ -17,6 +17,12 @@ npm start        # or: python3 -m http.server 8000
 Then open http://localhost:8000. Play with the keyboard (arrows/WASD, Enter, Esc) or, on a phone,
 with swipes and the on-screen pad.
 
+#### Install it on a phone
+
+Once deployed to GitHub Pages it is an installable, offline-capable app.
+iOS (Safari): Share > Add to Home Screen. Android (Chrome): menu > Install app.
+When a new version is deployed, the menu shows "Update ready" and reloads only when tapped.
+
 #### Tests
 
 ```sh

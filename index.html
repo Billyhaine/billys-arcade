@@ -7,11 +7,16 @@
         <meta name="description" content="A framework-free retro arcade: a handful of classic-style games in one place." />
         <title>Billy's Arcade</title>
 
-        <!-- Display fonts: "Arcade" for banners, Press Start 2P for UI text -->
-        <link href="https://fonts.cdnfonts.com/css/arcade" rel="stylesheet" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+        <link rel="manifest" href="./manifest.webmanifest" />
+        <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+        <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Arcade" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+        <!-- Press Start 2P is self-hosted (SIL OFL), so the arcade works offline -->
+        <link rel="preload" href="./assets/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 
         <link rel="stylesheet" href="./styles/arcade.css" />
     </head>
@@ -32,6 +37,7 @@
                 <ul class="game-list" id="game-list" aria-label="Games"></ul>
                 <footer class="menu-footer">
                     <button class="text-button" id="menu-sound" type="button"></button>
+                    <button class="text-button update-button" id="menu-update" type="button" hidden>Update ready &middot; reload</button>
                     <span class="hint hint-keys">Arrows to choose &middot; Enter to play</span>
                 </footer>
             </section>
