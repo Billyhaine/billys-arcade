@@ -11,9 +11,9 @@ definition of done, and a brief and kickoff prompt for each phase.
 | 0. Foundation | `phase-0-foundation` | Canvas engine, input (keys + swipe + on-screen pad), audio, high scores, arcade menu with routing, retro CRT styling, Snake ported and bugs fixed, agent docs | this PR | done |
 | 1. Block Drop | `phase-1-blocks` | Falling-block puzzler: 7 pieces, rotation with wall kicks, hold/next, line clears, levels, soft/hard drop | 1 / Sonnet | done |
 | 2. Sky Siege | `phase-2-siege` | Fixed shooter: marching formation, shields, enemy fire, waves, bonus ship | 1 / Sonnet | done |
-| 3. Maze Chase | `phase-3-maze` | Maze game: pellets, 4 chasers with distinct behaviours, power pellets, tunnels, levels | 2 / Sonnet | in review |
-| 4. Play Timer | `phase-4-timer` | Choose N minutes; countdown visible across games; end-of-session lock screen with "one more round" grace; optional vibrate/sound | 3 / Haiku or Sonnet | next |
-| 5. Installable app | `phase-5-pwa` | Web manifest, icons, service worker (offline), fonts self-hosted, GitHub Pages deploy, phone layout pass | 3 / Haiku or Sonnet | planned |
+| 3. Maze Chase | `phase-3-maze` | Maze game: pellets, 4 chasers with distinct behaviours, power pellets, tunnels, levels | 2 / Sonnet | done |
+| 4. Play Timer | `phase-4-timer` | Choose N minutes; countdown visible across games; end-of-session lock screen with "one more round" grace; optional vibrate/sound | 3 / Haiku or Sonnet | in review |
+| 5. Installable app | `phase-5-pwa` | Web manifest, icons, service worker (offline), fonts self-hosted, GitHub Pages deploy, phone layout pass | 3 / Haiku or Sonnet | next |
 
 ## Open items carried forward
 

@@ -10,7 +10,10 @@ import { createLoop } from './engine/loop.js';
 import { createScreen } from './engine/screen.js';
 import { createInput } from './engine/input.js';
 import { sfx } from './engine/audio.js';
-import { getBestScore, submitScore } from './engine/storage.js';
+import { storage, getBestScore, submitScore } from './engine/storage.js';
+import {
+    TIMER_CHOICES, EXTENSION_MINUTES, createTimer, isEnabled, remaining, tick, canExtend, extend, formatClock,
+} from './engine/timer.js';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -28,6 +31,12 @@ const els = {
     controls: $('touch-controls'),
     btnA: $('btn-a'),
     btnB: $('btn-b'),
+    timerOptions: $('timer-options'),
+    timerNote: $('timer-note'),
+    timerBox: $('hud-timer-box'),
+    timerLabel: $('hud-timer-label'),
+    timerValue: $('hud-timer'),
+    lock: $('lock'),
 };
 
 const input = createInput();
@@ -132,11 +141,107 @@ function showMenu() {
     closeSession();
     els.play.hidden = true;
     els.menu.hidden = false;
+    renderTimerPicker();
     refreshMenuScores();
     const focusTarget =
         els.gameList.querySelector(`[data-game="${lastGameId}"]`) ?? els.gameList.querySelector('.game-tile');
     focusTarget?.focus({ preventScroll: true });
+    if (lockPending) showLock();
 }
+
+/* ----------------------------------------------------------- play timer */
+
+// One timer for the whole arcade session (D-007: it lives in the host, games don't know about it).
+// A stored value may be any non-negative number of minutes, which makes short sessions easy to test.
+const savedMinutes = storage.get('timerMinutes', 0);
+let timer = createTimer(Number.isFinite(savedMinutes) && savedMinutes >= 0 ? savedMinutes : 0);
+let lockPending = false; // time ran out mid-round: show the lock screen when the round ends
+let lastClock = '';
+
+function renderTimerPicker() {
+    els.timerOptions.innerHTML = '';
+    for (const minutes of TIMER_CHOICES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'timer-option';
+        btn.textContent = minutes ? `${minutes}m` : 'Off';
+        btn.setAttribute('aria-pressed', String(timer.minutes === minutes));
+        btn.addEventListener('click', () => chooseTimer(minutes));
+        els.timerOptions.appendChild(btn);
+    }
+    els.timerNote.textContent = timer.expired ? "Time's up. Pick a time to start a new session." : '';
+}
+
+/** Picking a time (even the current one) starts a fresh session. */
+function chooseTimer(minutes) {
+    storage.set('timerMinutes', minutes);
+    timer = createTimer(minutes);
+    lockPending = false;
+    lastClock = '';
+    sfx.play('select');
+    renderTimerPicker();
+    els.timerOptions.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
+function renderTimerHud() {
+    els.timerBox.hidden = !isEnabled(timer);
+    if (!isEnabled(timer)) return;
+    const text = formatClock(remaining(timer));
+    const key = `${text}|${timer.expired || lockPending}`;
+    if (key === lastClock) return; // only touch the DOM when something changed
+    lastClock = key;
+    els.timerValue.textContent = text;
+    els.timerLabel.textContent = timer.expired || lockPending ? 'Last round' : 'Time';
+    els.timerBox.classList.toggle('low', timer.started && remaining(timer) <= 60);
+}
+
+function onTimeUp() {
+    lockPending = true;
+    sfx.tone({ freq: 880, dur: 0.12, vol: 0.06 });
+    sfx.tone({ freq: 660, dur: 0.12, delay: 0.14, vol: 0.06 });
+    sfx.tone({ freq: 440, dur: 0.3, delay: 0.28, vol: 0.06 });
+    navigator.vibrate?.([200, 100, 200]);
+}
+
+function showLock() {
+    lockPending = false;
+    input.disable(); // keep Enter/Space from restarting a game behind the lock
+    const best = GAMES.filter((g) => g.status === 'ready')
+        .map((g) => `<li><span>${g.title}</span><span>${pad(getBestScore(g.id))}</span></li>`)
+        .join('');
+    els.lock.innerHTML = `
+        <div class="lock-card">
+            <h2 class="arcade-banner" id="lock-title">Session complete</h2>
+            <p class="lock-time">${formatClock(timer.played)} played</p>
+            <ul class="lock-scores" aria-label="Best scores">${best}</ul>
+            <div class="overlay-actions">
+                ${canExtend(timer) ? `<button type="button" class="arcade-button" data-cmd="extend">${EXTENSION_MINUTES} more minutes</button>` : ''}
+                <button type="button" class="arcade-button ghost" data-cmd="close">Done</button>
+            </div>
+            ${canExtend(timer) ? '<p class="overlay-help">One extension per session.</p>' : ''}
+        </div>`;
+    els.lock.hidden = false;
+    els.lock.querySelector('[data-cmd]')?.focus({ preventScroll: true });
+}
+
+function hideLock() {
+    els.lock.hidden = true;
+    els.lock.innerHTML = '';
+    if (session) input.enable();
+}
+
+els.lock.addEventListener('click', (e) => {
+    const cmd = e.target.closest('[data-cmd]')?.dataset.cmd;
+    if (cmd === 'extend' && extend(timer)) {
+        lastClock = '';
+        hideLock();
+        renderTimerHud();
+    } else if (cmd === 'close') {
+        hideLock();
+        if (location.hash) location.hash = '';
+        else showMenu();
+    }
+});
 
 /* -------------------------------------------------------------- routing */
 
@@ -184,6 +289,9 @@ function createSession(def) {
     document.documentElement.style.setProperty('--accent', def.color);
     document.title = `${def.title} · Billy's Arcade`;
     els.best.textContent = pad(getBestScore(def.id));
+    lastClock = '';
+    renderTimerHud();
+    let lockTimeout = null;
 
     // Touch controls: show only what this game uses.
     const controls = def.controls ?? {};
@@ -217,6 +325,10 @@ function createSession(def) {
     }
 
     function start() {
+        if (timer.expired) {
+            showLock(); // the session is over; only an extension (or a new session) gets you back in
+            return;
+        }
         if (state === 'over') game.reset();
         state = 'playing';
         overlay('');
@@ -246,6 +358,7 @@ function createSession(def) {
         state = 'over';
         acceptRestartAt = performance.now() + 700;
         const rank = submitScore(def.id, score);
+        if (lockPending) lockTimeout = setTimeout(showLock, 1500); // let the player see the final score first
         els.best.textContent = pad(getBestScore(def.id));
         if (rank === 0) setTimeout(() => sfx.play('highscore'), 450);
         overlay(`
@@ -287,6 +400,12 @@ function createSession(def) {
 
     const loop = createLoop({
         update(dt) {
+            if (!els.lock.hidden) {
+                input.endStep();
+                return;
+            }
+            if (tick(timer, dt, state === 'playing') === 'expired') onTimeUp();
+            renderTimerHud();
             if (input.pressed('pause')) {
                 if (state === 'playing') pause();
                 else if (state === 'paused') resume();
@@ -309,6 +428,7 @@ function createSession(def) {
 
     return {
         destroy() {
+            clearTimeout(lockTimeout);
             loop.stop();
             input.disable();
             screen.destroy();

@@ -61,3 +61,11 @@ Decision: files agents read on every session (`CLAUDE.md`, `docs/sessions.md`, g
 `AGENTS.md`) stay short, since they are re-read at every step and cost tokens. Game-specific
 facts (rules, controls, quirks) live only in that game's `AGENTS.md`. `docs/decisions.md` is
 for repo-wide decisions only.
+
+**D-010: Play timer rules** (2026-12-22, phase 4)
+One timer for the whole arcade session, owned by the host (`src/engine/timer.js`). It starts on
+the first game start and counts only while a game is being played. At zero the current round is
+allowed to finish, then a lock screen shows time played and best scores. One 5-minute extension
+per session. Picking a time on the menu, even the same one, starts a fresh session, and the last
+choice is remembered. Any non-negative minutes value in storage works, which keeps short test sessions easy.
+

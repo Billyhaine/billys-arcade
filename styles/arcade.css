@@ -240,6 +240,96 @@ h1.arcade-banner {
     color: var(--text);
 }
 
+/* ------------------------------------------------------------ play timer */
+
+.timer-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.timer-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.timer-option {
+    background: transparent;
+    border: 2px solid var(--muted);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 10px;
+    cursor: pointer;
+    color: var(--muted);
+}
+
+.timer-option[aria-pressed='true'] {
+    border-color: var(--neon-cyan);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+}
+
+.timer-note {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+    color: #ffe600;
+    min-height: 1.6em;
+}
+
+.hud-timer.low #hud-timer {
+    color: var(--neon-red);
+}
+
+/* shown over everything when the timer runs out */
+.lock {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(7, 2, 15, 0.98);
+    text-align: center;
+}
+
+.lock-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    max-width: 420px;
+    width: 100%;
+}
+
+.lock-time {
+    margin: 0;
+    color: var(--neon-cyan);
+}
+
+.lock-scores {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.lock-scores li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(154, 143, 184, 0.35);
+}
+
 /* --------------------------------------------------------------- playing */
 
 .play {
