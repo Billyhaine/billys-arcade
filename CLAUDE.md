@@ -36,7 +36,7 @@ A game module default-exports:
 export default {
   id, title, color,            // color = accent used for HUD, border and touch controls
   width, height,               // logical canvas size; the host scales it to fit
-  controls: { dpad: true, a: 'Fire', b: null }, // touch buttons to show; a/b value is the label
+  controls: { dpad: true, a: 'Fire', b: null }, // touch buttons; dpad may be 'horizontal' (left/right only); a/b value is the label
   help: 'one line shown on the start screen',
   create(api) {
     return {

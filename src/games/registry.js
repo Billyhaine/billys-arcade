@@ -28,7 +28,8 @@ export const GAMES = [
         title: 'Sky Siege',
         tagline: 'Hold the line against the descending fleet.',
         color: '#ff2bd6',
-        status: 'soon',
+        status: 'ready',
+        load: () => import('./siege/index.js'),
     },
     {
         id: 'maze',
