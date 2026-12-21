@@ -124,7 +124,7 @@ await run('siege-desktop', { viewport: { width: 1280, height: 800 } }, async (pa
     await page.waitForSelector('.overlay[hidden]', { state: 'attached' });
     await page.keyboard.up('ArrowRight');
     await page.keyboard.down(' ');
-    for (const key of ['ArrowRight', 'ArrowLeft']) {
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowRight', 'ArrowLeft']) {
         // sweep across the formation while holding fire
         await page.keyboard.down(key);
         await page.waitForTimeout(1200);
@@ -146,6 +146,30 @@ await run('siege-phone', { ...devices['iPhone 13'] }, async (page) => {
     }
     await page.screenshot({ path: `${OUT}/siege-phone-playing.png` });
     if (await page.isVisible('.pad-up')) errors.push('[siege-phone] up button should be hidden');
+});
+
+// Maze Chase: steering scores pellets; touch layout is the plain d-pad.
+await run('maze-desktop', { viewport: { width: 1280, height: 800 } }, async (page) => {
+    const score = async () => Number(await page.textContent('#hud-score'));
+    await page.click('[data-game="maze"]');
+    await page.waitForSelector('.game-canvas');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2200); // READY! delay
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${OUT}/maze-desktop-playing.png` });
+    if ((await score()) <= 0) errors.push('[maze-desktop] steering never scored');
+});
+
+await run('maze-phone', { ...devices['iPhone 13'] }, async (page) => {
+    await page.tap('[data-game="maze"]');
+    await page.waitForSelector('.game-canvas');
+    await page.tap('[data-cmd="start"]');
+    await page.waitForTimeout(2200);
+    await page.tap('.pad-right');
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/maze-phone-playing.png` });
+    if (Number(await page.textContent('#hud-score')) <= 0) errors.push('[maze-phone] d-pad never scored');
 });
 
 await browser.close();
