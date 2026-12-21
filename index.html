@@ -24,6 +24,11 @@
                     <h1 class="arcade-banner">Billy's Arcade</h1>
                     <p class="insert-coin blink">Insert coin</p>
                 </header>
+                <div class="timer-picker" role="group" aria-labelledby="timer-label">
+                    <span class="timer-label" id="timer-label">Play timer</span>
+                    <div class="timer-options" id="timer-options"></div>
+                    <p class="timer-note" id="timer-note" aria-live="polite"></p>
+                </div>
                 <ul class="game-list" id="game-list" aria-label="Games"></ul>
                 <footer class="menu-footer">
                     <button class="text-button" id="menu-sound" type="button"></button>
@@ -38,6 +43,7 @@
                     <div class="hud-scores">
                         <div class="hud-score"><span class="hud-label">Score</span><span id="hud-score">000000</span></div>
                         <div class="hud-score"><span class="hud-label">Best</span><span id="hud-best">000000</span></div>
+                        <div class="hud-score hud-timer" id="hud-timer-box" hidden><span class="hud-label" id="hud-timer-label">Time</span><span id="hud-timer">0:00</span></div>
                     </div>
                     <div class="hud-actions">
                         <button class="text-button" id="hud-sound" type="button"></button>
@@ -63,6 +69,9 @@
                 </div>
             </section>
         </main>
+
+        <!-- Shown when the play timer runs out -->
+        <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title" hidden></div>
 
         <!-- CRT scanlines + vignette, purely decorative -->
         <div class="crt" aria-hidden="true"></div>

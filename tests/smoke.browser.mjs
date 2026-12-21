@@ -172,6 +172,49 @@ await run('maze-phone', { ...devices['iPhone 13'] }, async (page) => {
     if (Number(await page.textContent('#hud-score')) <= 0) errors.push('[maze-phone] d-pad never scored');
 });
 
+// Play timer: picker remembers its choice; the HUD counts down only while playing; the lock
+// screen appears when time runs out (a stored 3-second session stands in for waiting minutes).
+await run('timer-desktop', { viewport: { width: 1280, height: 800 } }, async (page) => {
+    await page.click('.timer-option:has-text("5m")');
+    await page.reload();
+    await page.waitForSelector('.game-tile');
+    if ((await page.getAttribute('.timer-option:has-text("5m")', 'aria-pressed')) !== 'true') errors.push('[timer] choice not remembered');
+    await page.click('[data-game="blocks"]');
+    await page.waitForSelector('.game-canvas');
+    if ((await page.textContent('#hud-timer')) !== '5:00') errors.push('[timer] HUD should start at 5:00');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2300);
+    const clock = await page.textContent('#hud-timer');
+    if (clock === '5:00' || clock === '4:59') errors.push(`[timer] HUD not counting down (${clock})`);
+    await page.keyboard.press('Escape');
+    const paused = await page.textContent('#hud-timer');
+    await page.waitForTimeout(1500);
+    if ((await page.textContent('#hud-timer')) !== paused) errors.push('[timer] counted while paused');
+});
+
+await run('timer-lock', { viewport: { width: 1280, height: 800 } }, async (page) => {
+    await page.evaluate(() => localStorage.setItem('billys-arcade:timerMinutes', '0.05'));
+    await page.reload();
+    await page.waitForSelector('.game-tile');
+    await page.click('[data-game="blocks"]');
+    await page.waitForSelector('.game-canvas');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('hud-timer').textContent === '0:00', null, { timeout: 8000 });
+    // the round is not cut off: it ends on its own, then the lock appears
+    for (let i = 0; i < 40 && (await page.isHidden('.lock')); i++) {
+        await page.keyboard.press(' ');
+        await page.waitForTimeout(60);
+    }
+    await page.waitForSelector('.lock:not([hidden]) :text("Session complete")', { timeout: 6000 });
+    await page.screenshot({ path: `${OUT}/timer-lock.png` });
+    await page.click('[data-cmd="extend"]');
+    if (await page.isVisible('.lock')) errors.push('[timer] lock should close after extending');
+    await page.waitForSelector('.overlay:not([hidden]) [data-cmd="start"]');
+    await page.click('[data-cmd="start"]');
+    await page.waitForTimeout(300);
+    if ((await page.textContent('#hud-timer')) === '0:00') errors.push('[timer] extension did not add time');
+});
+
 await browser.close();
 
 if (errors.length) {

@@ -20,7 +20,7 @@ runtime dependencies**.
 | `docs/sessions.md` | **Session plan**: who builds what, in which order, model choice, cost rules, definition of done, per-phase briefs. Read before starting a phase. |
 | `docs/decisions.md` | Numbered decision log (why things are the way they are). Append, don't rewrite. |
 | `src/main.js` | Arcade shell: menu, hash routing (`#/play/<id>`), game host (start/pause/game-over/scores). |
-| `src/engine/` | Shared engine: `loop` (fixed timestep), `screen` (scaled canvas), `input` (keys/swipe/buttons → actions), `audio` (Web Audio sfx), `storage` (localStorage + high scores). |
+| `src/engine/` | Shared engine: `loop` (fixed timestep), `screen` (scaled canvas), `input` (keys/swipe/buttons → actions), `audio` (Web Audio sfx), `storage` (localStorage + high scores), `timer` (session play timer; the host uses it, games don't). |
 | `src/games/registry.js` | List of cabinets shown on the menu. |
 | `src/games/<id>/` | One folder per game: `index.js` (definition), `logic.js` (pure rules, testable), `AGENTS.md` (game notes). |
 | `styles/arcade.css` | All styling. Theme tokens are at the top (`:root`). |
