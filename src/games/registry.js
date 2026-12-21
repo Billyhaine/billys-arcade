@@ -36,6 +36,7 @@ export const GAMES = [
         title: 'Maze Chase',
         tagline: 'Clear the maze. Outrun the hunters.',
         color: '#ffe600',
-        status: 'soon',
+        status: 'ready',
+        load: () => import('./maze/index.js'),
     },
 ];
