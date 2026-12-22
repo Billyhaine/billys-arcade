@@ -215,6 +215,39 @@ await run('timer-lock', { viewport: { width: 1280, height: 800 } }, async (page)
     if ((await page.textContent('#hud-timer')) === '0:00') errors.push('[timer] extension did not add time');
 });
 
+// Installable app: manifest and fonts are served, the service worker takes over, and the arcade
+// still loads and plays with the network off. Landscape phones get controls beside the board.
+{
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(`[offline] ${e.message}`));
+    await page.goto(BASE, { waitUntil: 'networkidle' }).catch(() => page.goto(BASE));
+    await page.waitForSelector('.game-tile');
+    const manifest = await page.evaluate(async () => (await fetch(document.querySelector('link[rel=manifest]').href)).ok);
+    if (!manifest) errors.push('[pwa] manifest not served');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload({ waitUntil: 'networkidle' }); // now controlled by the worker
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector('.game-tile');
+    await page.click('[data-game="snake"]');
+    await page.waitForSelector('.game-canvas');
+    const fontOk = await page.evaluate(() => document.fonts.check('12px "Press Start 2P"'));
+    if (!fontOk) errors.push('[pwa] self-hosted font not loaded offline');
+    await context.close();
+}
+
+await run('phone-landscape', { ...devices['iPhone 13 landscape'] }, async (page) => {
+    await page.tap('[data-game="snake"]');
+    await page.waitForSelector('.game-canvas');
+    await page.waitForTimeout(300);
+    const box = (sel) => page.locator(sel).first().boundingBox();
+    const [canvas, dpad, face] = await Promise.all([box('.game-canvas'), box('.dpad'), box('.face-buttons')]);
+    if (!(dpad.x + dpad.width <= canvas.x + 1)) errors.push('[landscape] d-pad should sit left of the board');
+    await page.tap('[data-game="blocks"]').catch(() => {});
+    await page.screenshot({ path: `${OUT}/phone-landscape-playing.png` });
+});
+
 await browser.close();
 
 if (errors.length) {

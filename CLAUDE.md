@@ -26,7 +26,8 @@ runtime dependencies**.
 | `styles/arcade.css` | All styling. Theme tokens are at the top (`:root`). |
 | `scripts/session-usage.py` | Reports token usage for the session, for the usage log. |
 | `tests/` | `*.test.js`: Node unit tests (`npm test`). `smoke.browser.mjs`: optional Playwright check. |
-| `assets/` | Original 2024 PNG sprites. Currently unused: games draw procedurally. |
+| `sw.js`, `manifest.webmanifest`, `src/pwa.js` | Offline/installable app. **When you add or remove a shipped file, update `PRECACHE` in `sw.js`** (`npm test` checks). |
+| `assets/` | `fonts/` and `icons/` are shipped; the 2024 PNG sprites are unused (games draw procedurally). |
 
 ## Game contract
 

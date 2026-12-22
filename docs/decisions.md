@@ -69,3 +69,9 @@ allowed to finish, then a lock screen shows time played and best scores. One 5-m
 per session. Picking a time on the menu, even the same one, starts a fresh session, and the last
 choice is remembered. Any non-negative minutes value in storage works, which keeps short test sessions easy.
 
+
+**D-011: Installable, offline-first shell** (2026-12-22, phase 5)
+No build step stays: `sw.js` precaches every shipped file by hand-kept list (`tests/pwa.test.js`
+fails if it drifts) and serves cache-first. The Pages workflow stamps the cache name with the commit
+hash, and the page asks before reloading, so a round is never interrupted. All URLs are relative so
+the app works under `/billys-arcade/`. Fonts are self-hosted (Press Start 2P, SIL OFL); nothing loads from a CDN.
