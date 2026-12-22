@@ -21,6 +21,7 @@ const PRECACHE = [
     './src/engine/input.js',
     './src/engine/loop.js',
     './src/engine/screen.js',
+    './src/engine/starfield.js',
     './src/engine/storage.js',
     './src/engine/timer.js',
     './src/games/registry.js',

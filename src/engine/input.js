@@ -30,7 +30,7 @@ const KEYMAP = {
     p: 'pause',
 };
 
-const SWIPE_DISTANCE = 24; // CSS px before a drag counts as a swipe
+const SWIPE_DISTANCE = 14; // CSS px before a drag counts as a swipe (small = turns feel instant)
 const TAP_TIME = 250; // ms; a short touch with no swipe counts as "a"
 
 export function createInput() {
@@ -114,24 +114,45 @@ export function createInput() {
             });
         },
 
-        /** Any element under `root` with data-action="..." acts as a held button. */
+        /**
+         * Any element under `root` with data-action="..." acts as a held button. A finger that slides
+         * from one button to another switches action at once (a thumb rolling across the d-pad), instead
+         * of needing a lift and a fresh press, which is what made phone controls feel laggy.
+         */
         bindButtons(root) {
+            const current = new Map(); // pointerId -> button it is holding
+            const activate = (pointerId, next) => {
+                const prev = current.get(pointerId);
+                if (prev === next) return;
+                if (prev) {
+                    release(prev.dataset.action);
+                    prev.classList.remove('is-down');
+                }
+                if (next) {
+                    press(next.dataset.action);
+                    next.classList.add('is-down');
+                    current.set(pointerId, next);
+                } else {
+                    current.delete(pointerId);
+                }
+            };
             root.querySelectorAll('[data-action]').forEach((btn) => {
-                const action = btn.dataset.action;
-                const up = () => {
-                    release(action);
-                    btn.classList.remove('is-down');
-                };
+                const lift = (e) => activate(e.pointerId, null);
                 btn.addEventListener('pointerdown', (e) => {
                     if (!enabled) return;
                     e.preventDefault();
                     btn.setPointerCapture?.(e.pointerId);
-                    press(action);
-                    btn.classList.add('is-down');
+                    activate(e.pointerId, btn);
                 });
-                btn.addEventListener('pointerup', up);
-                btn.addEventListener('pointercancel', up);
-                btn.addEventListener('lostpointercapture', up);
+                // the captured button keeps receiving moves, so look up what is under the finger
+                btn.addEventListener('pointermove', (e) => {
+                    if (!current.has(e.pointerId)) return;
+                    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-action]');
+                    if (under && root.contains(under)) activate(e.pointerId, under);
+                });
+                btn.addEventListener('pointerup', lift);
+                btn.addEventListener('pointercancel', lift);
+                btn.addEventListener('lostpointercapture', lift);
                 btn.addEventListener('contextmenu', (e) => e.preventDefault());
             });
         },

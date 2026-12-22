@@ -14,7 +14,7 @@ const PX = BX + BW + 16; // panel origin
 const W = 400;
 const H = 600;
 
-const BG = '#07020f';
+const BG = 'rgba(7, 2, 15, 0.5)'; // translucent: the starfield shows through the board
 const ACCENT = '#00e5ff';
 
 // Original palette, one colour per piece.
