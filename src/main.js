@@ -12,6 +12,7 @@ import { createInput } from './engine/input.js';
 import { sfx } from './engine/audio.js';
 import { storage, getBestScore, submitScore } from './engine/storage.js';
 import { registerServiceWorker } from './pwa.js';
+import { createStarfield } from './engine/starfield.js';
 import {
     TIMER_CHOICES, EXTENSION_MINUTES, createTimer, isEnabled, remaining, tick, canExtend, extend, formatClock,
 } from './engine/timer.js';
@@ -453,3 +454,4 @@ function createSession(def) {
 buildMenu();
 route();
 registerServiceWorker(els.update);
+createStarfield(document.getElementById('starfield'));

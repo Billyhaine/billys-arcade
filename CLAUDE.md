@@ -20,7 +20,7 @@ runtime dependencies**.
 | `docs/sessions.md` | **Session plan**: who builds what, in which order, model choice, cost rules, definition of done, per-phase briefs. Read before starting a phase. |
 | `docs/decisions.md` | Numbered decision log (why things are the way they are). Append, don't rewrite. |
 | `src/main.js` | Arcade shell: menu, hash routing (`#/play/<id>`), game host (start/pause/game-over/scores). |
-| `src/engine/` | Shared engine: `loop` (fixed timestep), `screen` (scaled canvas), `input` (keys/swipe/buttons → actions), `audio` (Web Audio sfx), `storage` (localStorage + high scores), `timer` (session play timer; the host uses it, games don't). |
+| `src/engine/` | Shared engine: `loop` (fixed timestep), `screen` (scaled canvas), `input` (keys/swipe/buttons → actions), `audio` (Web Audio sfx), `storage` (localStorage + high scores), `timer` (session play timer; the host uses it, games don't), `starfield` (page background). |
 | `src/games/registry.js` | List of cabinets shown on the menu. |
 | `src/games/<id>/` | One folder per game: `index.js` (definition), `logic.js` (pure rules, testable), `AGENTS.md` (game notes). |
 | `styles/arcade.css` | All styling. Theme tokens are at the top (`:root`). |
@@ -64,6 +64,7 @@ To add a game: create `src/games/<id>/`, add it to `registry.js` with
 - Keep game rules in pure functions (`logic.js`) and rendering separate, so rules are unit-testable in Node.
 - **Original names and art only.** Games follow classic genres but must not use trademarked names, characters or sprites (decision D-004).
 - Respect `prefers-reduced-motion`. Every control must work by keyboard and by touch.
+- Boards are "glass": draw the background with alpha (`rgba(7, 2, 15, 0.5)`), never opaque. `screen.begin()` clears each frame, so the starfield shows through.
 - Storage can fail: always go through `src/engine/storage.js`.
 
 ## Running and checking

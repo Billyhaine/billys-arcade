@@ -244,7 +244,41 @@ await run('phone-landscape', { ...devices['iPhone 13 landscape'] }, async (page)
     const box = (sel) => page.locator(sel).first().boundingBox();
     const [canvas, dpad, face] = await Promise.all([box('.game-canvas'), box('.dpad'), box('.face-buttons')]);
     if (!(dpad.x + dpad.width <= canvas.x + 1)) errors.push('[landscape] d-pad should sit left of the board');
-    await page.tap('[data-game="blocks"]').catch(() => {});
+    // a finger sliding across the d-pad switches direction without lifting
+    const centre = async (sel) => {
+        const b = await box(sel);
+        return [b.x + b.width / 2, b.y + b.height / 2];
+    };
+    const [lx, ly] = await centre('.pad-left');
+    const [rx, ry] = await centre('.pad-right');
+    await page.mouse.move(lx, ly);
+    await page.mouse.down();
+    await page.mouse.move((lx + rx) / 2, ly, { steps: 4 });
+    await page.mouse.move(rx, ry, { steps: 4 });
+    const slid = await page.evaluate(() => [
+        document.querySelector('.pad-left').classList.contains('is-down'),
+        document.querySelector('.pad-right').classList.contains('is-down'),
+    ]);
+    await page.mouse.up();
+    if (slid[0] || !slid[1]) errors.push(`[input] sliding left to right should switch buttons, got ${slid}`);
+    // starfield: drawn, moving, and the board is translucent glass
+    const sample = () =>
+        page.evaluate(() => {
+            const c = document.getElementById('starfield');
+            const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            let sum = 0;
+            for (let i = 3; i < d.length; i += 4 * 7) sum = (sum * 31 + d[i] + i) % 1000003;
+            return sum;
+        });
+    const before = await sample();
+    await page.waitForTimeout(400);
+    if (before === (await sample())) errors.push('[starfield] not moving');
+    const glass = await page.evaluate(() => {
+        const c = document.querySelector('.game-canvas');
+        const px = c.getContext('2d').getImageData(2, 2, 1, 1).data;
+        return px[3] > 0 && px[3] < 255;
+    });
+    if (!glass) errors.push('[glass] board background should be translucent');
     await page.screenshot({ path: `${OUT}/phone-landscape-playing.png` });
 });
 

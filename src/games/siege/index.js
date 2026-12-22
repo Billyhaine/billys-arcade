@@ -156,7 +156,7 @@ export default {
             },
 
             render(ctx, time) {
-                ctx.fillStyle = '#07020f';
+                ctx.fillStyle = 'rgba(7, 2, 15, 0.5)'; // translucent: the starfield shows through
                 ctx.fillRect(0, 0, W, H);
 
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';

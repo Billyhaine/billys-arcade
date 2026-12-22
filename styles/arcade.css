@@ -75,6 +75,21 @@ button {
     padding: calc(var(--safe-top) + 12px) var(--gutter) calc(var(--safe-bottom) + 12px);
 }
 
+/* The starfield sits behind everything; screens are transparent so it shows on the menu and in games. */
+.starfield {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+#app {
+    position: relative;
+    z-index: 1;
+}
+
 /* --------------------------------------------------------------- banners */
 
 .arcade-banner {
@@ -88,6 +103,7 @@ button {
 }
 
 h1.arcade-banner {
+    animation: neon-sway 2.8s ease-in-out infinite;
     font-size: clamp(18px, 4.2vw, 44px);
 }
 
@@ -103,6 +119,19 @@ h1.arcade-banner {
 
 .blink-soft {
     animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* The sign's glow swings side to side while the whole sign breathes a little wider. */
+@keyframes neon-sway {
+    0%,
+    100% {
+        transform: scaleX(1);
+        text-shadow: -4px -2px 1px #059212, -7px -3px 2px #06d001, -22px 0 22px #9bec00, 6px 0 12px rgba(155, 236, 0, 0.25);
+    }
+    50% {
+        transform: scaleX(1.035);
+        text-shadow: 4px -2px 1px #059212, 7px -3px 2px #06d001, 22px 0 22px #9bec00, -6px 0 12px rgba(155, 236, 0, 0.25);
+    }
 }
 
 @keyframes blink {
@@ -402,6 +431,9 @@ h1.arcade-banner {
 .game-canvas {
     display: block;
     border-radius: 6px;
+    /* glass: games draw a translucent board, this adds a faint tint and a diagonal sheen behind it */
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.03) 100%),
+        rgba(20, 8, 40, 0.18);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
@@ -659,6 +691,7 @@ h1.arcade-banner {
 
 @media (prefers-reduced-motion: reduce) {
     .crt,
+    h1.arcade-banner,
     .blink,
     .blink-soft,
     .shake {

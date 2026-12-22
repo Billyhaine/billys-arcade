@@ -35,6 +35,9 @@ export function createScreen(container, width, height) {
         height,
         /** Call before each render so drawing happens in logical units. */
         begin() {
+            // clear first: board backgrounds are translucent (glass), so old frames must not build up
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.setTransform(scale, 0, 0, scale, 0, 0);
             ctx.imageSmoothingEnabled = false;
         },
