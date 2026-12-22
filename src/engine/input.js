@@ -31,6 +31,8 @@ const KEYMAP = {
 };
 
 const SWIPE_DISTANCE = 14; // CSS px before a drag counts as a swipe (small = turns feel instant)
+const BUZZ_MS = 8; // d-pad haptic tick; short so it feels like a key click, not a rumble
+const DIRECTIONS = new Set(['up', 'down', 'left', 'right']);
 const TAP_TIME = 250; // ms; a short touch with no swipe counts as "a"
 
 export function createInput() {
@@ -130,6 +132,8 @@ export function createInput() {
                 }
                 if (next) {
                     press(next.dataset.action);
+                    // Android only: iOS Safari has no vibration API, and the call is a harmless no-op there
+                    if (DIRECTIONS.has(next.dataset.action)) navigator.vibrate?.(BUZZ_MS);
                     next.classList.add('is-down');
                     current.set(pointerId, next);
                 } else {
