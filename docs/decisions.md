@@ -50,14 +50,13 @@ play timer will hook in at this level too.
 **D-008: Sessions are split by phase, with cost rules** (2026-12-21, phase 0)
 Usage is dominated by the fixed agent instructions being re-read on every step,
 so the number of steps matters more than the amount of code. Decision: one
-fresh session per 1–2 phases (plan in `docs/sessions.md`), Sonnet for game
+fresh session per 1–2 phases, Sonnet for game
 phases and Haiku/Sonnet for the PWA phase, no subagents (they pay the fixed
 cost again), few large writes, assertions in the smoke test instead of many
-screenshots, and token usage recorded per phase in `docs/roadmap.md`.
-Consequence: all context a cold session needs lives in the repo docs.
+screenshots. Consequence: all context a cold session needs lives in the repo docs.
 
 **D-009: Keep agent docs brief; one home per fact** (2026-12-21, phase 1)
-Decision: files agents read on every session (`CLAUDE.md`, `docs/sessions.md`, game
+Decision: files agents read on every session (`CLAUDE.md`, game
 `AGENTS.md`) stay short, since they are re-read at every step and cost tokens. Game-specific
 facts (rules, controls, quirks) live only in that game's `AGENTS.md`. `docs/decisions.md` is
 for repo-wide decisions only.

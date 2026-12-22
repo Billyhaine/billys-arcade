@@ -1,7 +1,7 @@
 # Billy's Arcade: agent guide
 
 Read this first. It is the entry point for any AI agent (or person) picking up
-work on this repo. Keep it short and current; put repo-wide history in `docs/decisions.md`.
+work on this repo. Keep it short and current; put repo-wide decisions in `docs/decisions.md`.
 Game-specific facts go only in that game's `AGENTS.md` (D-009).
 
 ## What this is
@@ -16,15 +16,13 @@ runtime dependencies**.
 
 | Path | What |
 |---|---|
-| `docs/roadmap.md` | Phases, status, what's next. **Update it when a phase changes state.** |
-| `docs/sessions.md` | **Session plan**: who builds what, in which order, model choice, cost rules, definition of done, per-phase briefs. Read before starting a phase. |
 | `docs/decisions.md` | Numbered decision log (why things are the way they are). Append, don't rewrite. |
 | `src/main.js` | Arcade shell: menu, hash routing (`#/play/<id>`), game host (start/pause/game-over/scores). |
 | `src/engine/` | Shared engine: `loop` (fixed timestep), `screen` (scaled canvas), `input` (keys/swipe/buttons → actions), `audio` (Web Audio sfx), `storage` (localStorage + high scores), `timer` (session play timer; the host uses it, games don't), `starfield` (page background). |
 | `src/games/registry.js` | List of cabinets shown on the menu. |
 | `src/games/<id>/` | One folder per game: `index.js` (definition), `logic.js` (pure rules, testable), `AGENTS.md` (game notes). |
 | `styles/arcade.css` | All styling. Theme tokens are at the top (`:root`). |
-| `scripts/session-usage.py` | Reports token usage for the session, for the usage log. |
+| `scripts/session-usage.py` | Reports token usage for the current session. |
 | `tests/` | `*.test.js`: Node unit tests (`npm test`). `smoke.browser.mjs`: optional Playwright check. |
 | `sw.js`, `manifest.webmanifest`, `src/pwa.js` | Offline/installable app. **When you add or remove a shipped file, update `PRECACHE` in `sw.js`** (`npm test` checks). |
 | `assets/` | `fonts/` and `icons/`, both shipped. Games draw procedurally, so there are no sprites. |
@@ -79,10 +77,8 @@ ES modules don't load from `file://`, so always use a local server.
 
 ## Workflow
 
-- Starting a session: read this file, then `docs/sessions.md`, then only your phase's brief. Don't spawn subagents; keep steps few (see the cost rules there).
-- One branch and PR per phase: `phase-<n>-<slug>`, PR into `main` (stack on the previous branch if it isn't merged).
-- At the end of a phase: update `docs/roadmap.md`, log new decisions in
-  `docs/decisions.md`, update the game's `AGENTS.md`, run the tests and smoke check,
-  and record token usage in the roadmap (`python3 scripts/session-usage.py`).
+- Keep steps few and don't spawn subagents: every step re-reads this file, so fewer, larger steps cost less.
+- One branch and PR per change, into `main` (stack on the previous branch if it isn't merged).
+- Before finishing: log repo-wide decisions in `docs/decisions.md`, update the affected game's `AGENTS.md`, and run `npm test` and the smoke check.
 - PRs: `gh pr create` doesn't work here (GraphQL is blocked). Use
   `gh api repos/Billyhaine/billys-arcade/pulls -f title=... -f head=... -f base=... -F body=@file`.
